@@ -5,8 +5,11 @@
 
 
 // hello my name is william
+#define ACCEL_SENS_MG_PER_LSB 0.061f
+#define G_TO_MS2 9.80665f
+#define GYRO_SENS_MDPS_PER_LSB 17.5f
 
-esp_err_t reg_write(spi_device_handle_t dev, uint8_t reg_addr, uint8_t data) {
+esp_err_t reg_write(spi_device_handle_t dev, imu_register_t reg_addr, uint8_t data) {
     spi_transaction_t transmit = {
         .cmd = 0, // 0 = write
         .addr = reg_addr,
@@ -18,7 +21,7 @@ esp_err_t reg_write(spi_device_handle_t dev, uint8_t reg_addr, uint8_t data) {
 }
 
 
-esp_err_t reg_read(spi_device_handle_t dev, uint8_t reg_addr, uint8_t *data) {
+esp_err_t reg_read(spi_device_handle_t dev, imu_register_t reg_addr, uint8_t *data) {
     spi_transaction_t transmit = {
         .cmd = 1, // 1 = read
         .addr = reg_addr,
@@ -31,28 +34,23 @@ esp_err_t reg_read(spi_device_handle_t dev, uint8_t reg_addr, uint8_t *data) {
 }
 
 
-void low_g_accel_gyro_init(spi_device_handle_t dev) {
+esp_err_t low_g_accel_gyro_init(spi_device_handle_t dev) {
     //Low g accel config
     uint8_t accel_control = (ACCEL_MODE << 4) | 6; // 0x76
     ESP_ERROR_CHECK(reg_write(dev, CTRL1, accel_control));
+
     //gyro config
     uint8_t gyro_dsp_control = (1 << 4) | 10; // 0x1A
     uint8_t gyro_control = (1 << 4) | 6; // 0x76
     ESP_ERROR_CHECK(reg_write(dev, CTRL6, gyro_dsp_control));
     ESP_ERROR_CHECK(reg_write(dev, CTRL2, gyro_control));
 
-    return;
-}
-
-esp_err_t low_g_accel_read(spi_device_handle_t dev, uint8_t *data) {
-    reg_read(dev, OUTX_L_A, &data[0]);
-    reg_read(dev, OUTX_H_A, &data[1]);
     return ESP_OK;
 }
 
 
-int16_t read_imu(spi_device_handle_t dev, uint8_t low_reg)
-{
+int16_t read_imu(spi_device_handle_t dev, imu_register_t low_reg) {
+    
     uint8_t low;
     uint8_t high;
 
@@ -65,3 +63,51 @@ int16_t read_imu(spi_device_handle_t dev, uint8_t low_reg)
 }
 
 
+float low_g_accel_read_x(spi_device_handle_t dev) {
+    
+    uint16_t data;
+    data = read_imu(dev, OUTX_L_A);
+    float x_ms2 = data * ACCEL_SENS_MG_PER_LSB / 1000.0f * G_TO_MS2;
+    return x_ms2;
+}
+
+float low_g_accel_read_y(spi_device_handle_t dev) {
+
+    uint16_t data;
+    data = read_imu(dev, OUTY_L_A);
+    float y_ms2 = data * ACCEL_SENS_MG_PER_LSB / 1000.0f * G_TO_MS2;
+    return y_ms2;
+}
+
+float low_g_accel_read_z(spi_device_handle_t dev) {
+
+    uint16_t data;
+    data = read_imu(dev, OUTZ_L_A);
+    float z_ms2 = data * ACCEL_SENS_MG_PER_LSB / 1000.0f * G_TO_MS2;
+    return z_ms2;
+}
+
+
+float gyro_read_pitch(spi_device_handle_t dev) {
+    
+    uint16_t data;
+    data = read_imu(dev, OUTX_L_G);
+    float pitch = data * GYRO_SENS_MDPS_PER_LSB / 1000.0f;
+    return pitch;
+}
+
+float gyro_read_roll(spi_device_handle_t dev) {
+
+    uint16_t data;
+    data = read_imu(dev, OUTY_L_G);
+    float roll = data * GYRO_SENS_MDPS_PER_LSB / 1000.0f;
+    return roll;
+}
+
+float gyro_read_yaw(spi_device_handle_t dev) {
+
+    uint16_t data;
+    data = read_imu(dev, OUTZ_L_G);
+    float yaw = data * GYRO_SENS_MDPS_PER_LSB / 1000.0f;
+    return yaw;
+}
