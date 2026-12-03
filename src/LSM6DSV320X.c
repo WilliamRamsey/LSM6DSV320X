@@ -4,6 +4,25 @@
 #include "esp_err.h"
 #include "esp_log.h"
 
+typedef enum{
+    WHO_AM_I = 0x0F,
+    CTRL1,
+    CTRL2,
+    CTRL6 = 0x15,
+    OUTX_L_G = 0x22,
+    OUTX_H_G,
+    OUTY_L_G,
+    OUTY_H_G,
+    OUTZ_L_G,
+    OUTZ_H_G,
+    OUTX_L_A,
+    OUTX_H_A,
+    OUTY_L_A,
+    OUTY_H_A,
+    OUTZ_L_A,
+    OUTZ_H_A,
+} imu_register_t;
+
 // hello my name is william
 #define ACCEL_SENS_MG_PER_LSB 0.061f
 #define G_TO_MS2 9.80665f
