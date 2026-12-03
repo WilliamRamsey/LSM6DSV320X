@@ -1,4 +1,4 @@
-#include "LSM6DSV320X.h"
+#include "include/LSM6DSV320X.h"
 #include <stdio.h>
 #include "driver/spi_master.h"
 #include "esp_err.h"
