@@ -1,10 +1,10 @@
-#include "include/LSM6DSV320X.h"
+#include "LSM6DSV320X.h"
 #include <stdio.h>
 #include "driver/spi_master.h"
 #include "esp_err.h"
 #include "esp_log.h"
 
-typedef enum{
+typedef enum {
     WHO_AM_I = 0x0F,
     CTRL1,
     CTRL2,
