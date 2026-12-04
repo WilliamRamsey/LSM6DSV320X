@@ -4,24 +4,6 @@
 #include "esp_err.h"
 #include "esp_log.h"
 
-typedef enum {
-    WHO_AM_I = 0x0F,
-    CTRL1,
-    CTRL2,
-    CTRL6 = 0x15,
-    OUTX_L_G = 0x22,
-    OUTX_H_G,
-    OUTY_L_G,
-    OUTY_H_G,
-    OUTZ_L_G,
-    OUTZ_H_G,
-    OUTX_L_A,
-    OUTX_H_A,
-    OUTY_L_A,
-    OUTY_H_A,
-    OUTZ_L_A,
-    OUTZ_H_A,
-} imu_register_t;
 
 // hello my name is william
 #define ACCEL_SENS_MG_PER_LSB 0.061f
@@ -74,7 +56,7 @@ int16_t read_imu(spi_device_handle_t dev, imu_register_t low_reg) {
     uint8_t high;
 
     reg_read(dev, low_reg, &low);
-    reg_read(dev, low_reg + 1, &high);
+    reg_read(dev, (imu_register_t)(low_reg + 1), &high);
 
     int16_t data = (int16_t)((high << 8) | low);
 
@@ -84,7 +66,7 @@ int16_t read_imu(spi_device_handle_t dev, imu_register_t low_reg) {
 
 float low_g_accel_read_x(spi_device_handle_t dev) {
     
-    uint16_t data;
+    int16_t data;
     data = read_imu(dev, OUTX_L_A);
     float x_ms2 = data * ACCEL_SENS_MG_PER_LSB / 1000.0f * G_TO_MS2;
     return x_ms2;
@@ -92,7 +74,7 @@ float low_g_accel_read_x(spi_device_handle_t dev) {
 
 float low_g_accel_read_y(spi_device_handle_t dev) {
 
-    uint16_t data;
+    int16_t data;
     data = read_imu(dev, OUTY_L_A);
     float y_ms2 = data * ACCEL_SENS_MG_PER_LSB / 1000.0f * G_TO_MS2;
     return y_ms2;
@@ -100,7 +82,7 @@ float low_g_accel_read_y(spi_device_handle_t dev) {
 
 float low_g_accel_read_z(spi_device_handle_t dev) {
 
-    uint16_t data;
+    int16_t data;
     data = read_imu(dev, OUTZ_L_A);
     float z_ms2 = data * ACCEL_SENS_MG_PER_LSB / 1000.0f * G_TO_MS2;
     return z_ms2;
@@ -109,7 +91,7 @@ float low_g_accel_read_z(spi_device_handle_t dev) {
 
 float gyro_read_pitch(spi_device_handle_t dev) {
     
-    uint16_t data;
+    int16_t data;
     data = read_imu(dev, OUTX_L_G);
     float pitch = data * GYRO_SENS_MDPS_PER_LSB / 1000.0f;
     return pitch;
@@ -117,7 +99,7 @@ float gyro_read_pitch(spi_device_handle_t dev) {
 
 float gyro_read_roll(spi_device_handle_t dev) {
 
-    uint16_t data;
+    int16_t data;
     data = read_imu(dev, OUTY_L_G);
     float roll = data * GYRO_SENS_MDPS_PER_LSB / 1000.0f;
     return roll;
@@ -125,7 +107,7 @@ float gyro_read_roll(spi_device_handle_t dev) {
 
 float gyro_read_yaw(spi_device_handle_t dev) {
 
-    uint16_t data;
+    int16_t data;
     data = read_imu(dev, OUTZ_L_G);
     float yaw = data * GYRO_SENS_MDPS_PER_LSB / 1000.0f;
     return yaw;

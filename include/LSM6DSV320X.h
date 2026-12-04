@@ -1,10 +1,17 @@
+#pragma once
+
+#include <stdint.h>
 #include "esp_err.h"
 #include "driver/spi_master.h"
+
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 #define ACCEL_MODE 1 // Use 7 for normal mode, 1 for high accuracy mode
 
 
-typedef enum{
+typedef enum {
     WHO_AM_I = 0x0F,
     CTRL1,
     CTRL2,
@@ -24,14 +31,20 @@ typedef enum{
 } imu_register_t;
 
 
-esp_err_t reg_write(spi_device_handle_t dev, imu_register_t reg_addr, uint8_t data)
-esp_err_t reg_read(spi_device_handle_t dev, imu_register_t reg_addr, uint8_t *data)
-esp_err_t low_g_accel_gyro_init(spi_device_handle_t dev)
+esp_err_t reg_write(spi_device_handle_t dev, imu_register_t reg_addr, uint8_t data);
+esp_err_t reg_read(spi_device_handle_t dev, imu_register_t reg_addr, uint8_t *data);
+esp_err_t low_g_accel_gyro_init(spi_device_handle_t dev);
 
-float low_g_accel_read_x(spi_device_handle_t dev)
-float low_g_accel_read_y(spi_device_handle_t dev)
-float low_g_accel_read_z(spi_device_handle_t dev)
+int16_t read_imu(spi_device_handle_t dev, imu_register_t low_reg);
 
-float gyro_read_pitch(spi_device_handle_t dev)
-float gyro_read_roll(spi_device_handle_t dev)
-float gyro_read_yaw(spi_device_handle_t dev)
+float low_g_accel_read_x(spi_device_handle_t dev);
+float low_g_accel_read_y(spi_device_handle_t dev);
+float low_g_accel_read_z(spi_device_handle_t dev);
+
+float gyro_read_pitch(spi_device_handle_t dev);
+float gyro_read_roll(spi_device_handle_t dev);
+float gyro_read_yaw(spi_device_handle_t dev);
+
+#ifdef __cplusplus
+}
+#endif
