@@ -9,7 +9,9 @@ extern "C" {
 #endif
 
 #define ACCEL_MODE 1 // Use 7 for normal mode, 1 for high accuracy mode
-
+#define ACCEL_SENS_MG_PER_LSB 0.061f
+#define G_TO_MS2 9.80665f
+#define GYRO_SENS_MDPS_PER_LSB 17.5f
 
 typedef enum {
     WHO_AM_I = 0x0F,

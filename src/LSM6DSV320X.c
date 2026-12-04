@@ -6,9 +6,6 @@
 
 
 // hello my name is william
-#define ACCEL_SENS_MG_PER_LSB 0.061f
-#define G_TO_MS2 9.80665f
-#define GYRO_SENS_MDPS_PER_LSB 17.5f
 
 esp_err_t reg_write(spi_device_handle_t dev, imu_register_t reg_addr, uint8_t data) {
     spi_transaction_t transmit = {
