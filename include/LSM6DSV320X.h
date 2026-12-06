@@ -13,7 +13,9 @@ extern "C" {
 #define G_TO_MS2 9.80665f
 #define GYRO_SENS_MDPS_PER_LSB 17.5f
 
-typedef enum {
+typedef enum: uint8_t {
+    INT1_CTRL = 0x0D, // IMU interrupt control registers
+    INT2_CTRL = 0x0E,
     WHO_AM_I = 0x0F,
     CTRL1,
     CTRL2,
@@ -32,6 +34,17 @@ typedef enum {
     OUTZ_H_A,
 } imu_register_t;
 
+// IMU interrupt pins
+typedef enum: uint8_t {
+    INT1 = INT1_CTRL,
+    INT2 = INT2_CTRL
+} imu_int_pin_t;
+
+// IMU 
+typedef enum: uint8_t {
+    ACCEL_READY = 1,
+    GYRO_READY
+} imu_int_mode_t;
 
 esp_err_t reg_write(spi_device_handle_t dev, imu_register_t reg_addr, uint8_t data);
 esp_err_t reg_read(spi_device_handle_t dev, imu_register_t reg_addr, uint8_t *data);
