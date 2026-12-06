@@ -249,6 +249,71 @@ static int initialize_udp(struct sockaddr_in *destination)
     return sock;
 }
 
+static bool udp_is_ready(int udp_socket)
+{
+    return (udp_socket >= 0) &&
+           (xEventGroupGetBits(wifi_event_group) & WIFI_CONNECTED_BIT);
+}
+
+static int udp_format_packet(char *packet, size_t packet_size,
+                             uint32_t *sequence, int64_t now_us,
+                             float accel_x_ms2, float accel_y_ms2, float accel_z_ms2,
+                             float gyro_x_dps, float gyro_y_dps, float gyro_z_dps,
+                             float pitch_deg, float roll_deg, float yaw_deg)
+{
+    int packet_length;
+    // Check if this is the very first packet
+    if (*sequence == 0) {
+        packet_length = snprintf(
+            packet, 
+            packet_size,
+            "021509120518-2116,%lld\n",
+            (long long)now_us);
+    } else {
+        packet_length = snprintf(
+            packet,
+            packet_size,
+            "%lu,%lld,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f\n",
+            (unsigned long)*sequence,
+            (long long)now_us,
+            accel_x_ms2,
+            accel_y_ms2,
+            accel_z_ms2,
+            gyro_x_dps,
+            gyro_y_dps,
+            gyro_z_dps,
+            pitch_deg,
+            roll_deg,
+            yaw_deg);
+    }
+    (*sequence)++; // Increment sequence after checking
+    return packet_length;
+    // printf("%s", packet);
+}
+
+
+static void udp_send_packet(int udp_socket,
+                            const struct sockaddr_in *udp_destination,
+                            const char *packet, int packet_length)
+{                            
+    if (!udp_is_ready(udp_socket) || packet_length <=0) {
+        return;
+    }
+    
+    int sent = sendto(
+        udp_socket,
+        packet,
+        packet_length,
+        0,
+        (struct sockaddr *)udp_destination,
+        sizeof(*udp_destination));
+
+    if (sent < 0) {
+        ESP_LOGW(TAG, "UDP send failed: %s", strerror(errno));
+    }
+}
+
+
 void app_main(void)
 {
     spi_device_handle_t imu = initialize_spi();
@@ -299,50 +364,16 @@ void app_main(void)
         yaw_deg += gyro_z_dps * elapsed_seconds;
 
         char packet[256];
-        int packet_length;
-        // Check if this is the very first packet
-        if (sequence == 0) {
-            packet_length = snprintf(
-                packet,
-                sizeof(packet),
-                "021509120518-2116,%lld\n",
-                (long long)now_us);
-        } else {
-            packet_length = snprintf(
-                packet,
-                sizeof(packet),
-                "%lu,%lld,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f\n",
-                (unsigned long)sequence,
-                (long long)now_us,
-                accel_x_ms2,
-                accel_y_ms2,
-                accel_z_ms2,
-                gyro_x_dps,
-                gyro_y_dps,
-                gyro_z_dps,
-                pitch_deg,
-                roll_deg,
-                yaw_deg);
-        }
-        sequence++; // Increment sequence after checking
+        int packet_length = udp_format_packet(
+            packet, sizeof(packet),
+            &sequence, now_us,
+            accel_x_ms2, accel_y_ms2, accel_z_ms2,
+            gyro_x_dps, gyro_y_dps, gyro_z_dps,
+            pitch_deg, roll_deg, yaw_deg);
 
         printf("%s", packet);
-
-        if (udp_socket >= 0 &&
-            (xEventGroupGetBits(wifi_event_group) & WIFI_CONNECTED_BIT)) {
-            int sent = sendto(
-                udp_socket,
-                packet,
-                packet_length,
-                0,
-                (struct sockaddr *)&udp_destination,
-                sizeof(udp_destination));
-
-            if (sent < 0) {
-                ESP_LOGW(TAG, "UDP send failed: %s", strerror(errno));
-            }
-        }
-
+        udp_send_packet(udp_socket, &udp_destination, packet, packet_length);
+        
         //vTaskDelay(pdMS_TO_TICKS(100));
     }
 }
