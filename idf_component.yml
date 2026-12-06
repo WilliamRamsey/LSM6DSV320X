@@ -1,4 +1,4 @@
-version: "1.0.5"
+version: "1.0.6"
 description: "Driver for LSM6DSV320X IMU"
 url: https://github.com/WilliamRamsey/LSM6DSV320X
 license: MIT 
