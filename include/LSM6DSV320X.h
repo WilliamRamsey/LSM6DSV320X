@@ -49,6 +49,7 @@ typedef enum: uint8_t {
 esp_err_t reg_write(spi_device_handle_t dev, imu_register_t reg_addr, uint8_t data);
 esp_err_t reg_read(spi_device_handle_t dev, imu_register_t reg_addr, uint8_t *data);
 esp_err_t low_g_accel_gyro_init(spi_device_handle_t dev);
+imu_config_int(spi_device_handle_t dev, imu_int_pin_t int_pin, imu_int_mode_t int_int_mode);
 
 int16_t read_imu(spi_device_handle_t dev, imu_register_t low_reg);
 
