@@ -14,6 +14,7 @@ extern "C" {
 #define GYRO_SENS_MDPS_PER_LSB 17.5f
 
 typedef enum: uint8_t {
+    IF_CFG = 0x03,
     INT1_CTRL = 0x0D, // IMU interrupt control registers
     INT2_CTRL = 0x0E,
     WHO_AM_I = 0x0F,

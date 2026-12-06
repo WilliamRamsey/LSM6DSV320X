@@ -69,6 +69,8 @@ int16_t read_imu(spi_device_handle_t dev, imu_register_t low_reg) {
  * - imu_int_mode, ACCEL_READY, or GYRO_READY
  */
 esp_err_t imu_config_int(spi_device_handle_t dev, imu_int_pin_t int_pin, imu_int_mode_t int_int_mode) {
+    // CONFIGURE TO OPEN DRAIN
+    reg_write(dev, IF_CFG, 8);
     return reg_write(dev, int_pin, int_int_mode);
 }
 
