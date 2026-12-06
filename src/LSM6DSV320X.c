@@ -69,7 +69,7 @@ int16_t read_imu(spi_device_handle_t dev, imu_register_t low_reg) {
  * - imu_int_mode, ACCEL_READY, or GYRO_READY
  */
 esp_err_t imu_config_int(spi_device_handle_t dev, imu_int_pin_t int_pin, imu_int_mode_t int_int_mode) {
-    reg_write(dev, int_pin, int_int_mode);
+    return reg_write(dev, int_pin, int_int_mode);
 }
 
 float low_g_accel_read_x(spi_device_handle_t dev) {
